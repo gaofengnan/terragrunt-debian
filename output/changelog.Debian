@@ -1,0 +1,31 @@
+terragrunt (FULL_VERSION) stable; urgency=low
+
+  ## v1.2.4 (2026-12-03)
+
+  - New tips: `read-not-tracked` points at file reads that reading and Git
+    filters miss, and `variables-block` points at inputs too large to pass to
+    OpenTofu/Terraform as `TF_VAR_` variables.
+  - New experiments: `commands-variable` and `slash-fns` (`to_slash`,
+    `from_slash`). Updates to `mcp-command`, `offline-cas`, `otel-logs`,
+    `outputs-block` and `values-block`.
+  - Bug fixes: `azurerm` dependency outputs with AKS workload identity and
+    OIDC token sources, deep merging a `feature` block with a scalar default,
+    `-detailed-exitcode=true`, Git filter boundaries, and an `hcl validate`
+    crash on errors that read a sensitive value.
+
+  ## v1.2.3 (2026-11-25)
+
+  - Faster runs and discovery with less memory; commands that never run
+    OpenTofu/Terraform stop probing its version.
+  - New `use-partial-parse-config-cache` strict control, and the
+    `auth-provider-cache`, `empty-dependency-outputs` and `outputs-block`
+    experiments.
+
+  ## v1.2.2 (2026-11-11)
+
+  - Faster dependency discovery in large repositories.
+  - New `inputs-read-not-tracked` tip, `cas-source-inside-stack` strict
+    control, and `no-dot-terragrunt-cache` and `variables-block` experiments.
+
+  Older entries have been trimmed. The complete upstream changelog lives at
+  https://github.com/gruntwork-io/terragrunt/releases

@@ -1,0 +1,24 @@
+Source: terragrunt
+Section: admin
+Priority: optional
+Maintainer: Dario Griffo <dariogriffo@gmail.com>
+Homepage: https://terragrunt.com
+Package: terragrunt
+Version: TERRAGRUNT_VERSION-BUILD_VERSION~griffo
+Architecture: SUPPORTED_ARCHITECTURES
+Depends: ca-certificates
+Recommends: git
+Description: orchestration tool for OpenTofu and Terraform
+ Terragrunt is a flexible orchestration tool for Infrastructure as Code
+ written in OpenTofu or Terraform. It keeps backend and provider settings
+ DRY across many modules, runs plan and apply over whole stacks of units in
+ dependency order, passes outputs between units, and adds hooks, retries and
+ a module catalog with scaffolding.
+ .
+ Terragrunt runs the "tofu" or "terraform" binary, which this package does
+ not install: neither Debian nor Ubuntu ships OpenTofu or Terraform, so
+ install OpenTofu (or Terraform) from its upstream first. Terragrunt uses
+ "tofu" when it is on the PATH; set TG_TF_PATH to choose another binary.
+ .
+ Bash completion is included. Terragrunt has no self-updater: updates come
+ through apt.

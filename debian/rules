@@ -1,0 +1,64 @@
+#!/usr/bin/make -f
+DEB_HOST_ARCH ?= $(shell dpkg-architecture -qDEB_HOST_ARCH)
+TERRAGRUNT_VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/[-~].*//')
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+# Upstream tags carry a "v" prefix (e.g. v1.2.4); the Linux assets are bare
+# binaries named terragrunt_linux_<amd64|arm64|386>, checked against
+# upstream's SHA256SUMS. All three are statically linked Go binaries, which
+# is why dh_shlibdeps is disabled.
+override_dh_auto_build:
+	@set -e; arch="$(DEB_HOST_ARCH)"; \
+	case "$$arch" in \
+		amd64) upstream_arch=amd64 ;; \
+		arm64) upstream_arch=arm64 ;; \
+		i386) upstream_arch=386 ;; \
+		*) echo "Unsupported architecture: $$arch"; exit 1 ;; \
+	esac; \
+	TERRAGRUNT_RELEASE="terragrunt_linux_$$upstream_arch"; \
+	URL="https://github.com/gruntwork-io/terragrunt/releases/download/v$(TERRAGRUNT_VERSION)"; \
+	echo "Downloading $$TERRAGRUNT_RELEASE for $(TERRAGRUNT_VERSION)..."; \
+	rm -rf "$$TERRAGRUNT_RELEASE"; \
+	mkdir -p "$$TERRAGRUNT_RELEASE"; \
+	cd "$$TERRAGRUNT_RELEASE"; \
+	wget -q "$$URL/$$TERRAGRUNT_RELEASE"; \
+	wget -q -O SHA256SUMS "$$URL/SHA256SUMS"; \
+	test "$$(grep -c " $$TERRAGRUNT_RELEASE\$$" SHA256SUMS)" = 1; \
+	grep " $$TERRAGRUNT_RELEASE\$$" SHA256SUMS | sha256sum -c --quiet -; \
+	rm -f SHA256SUMS; \
+	mv "$$TERRAGRUNT_RELEASE" terragrunt; \
+	chmod +x terragrunt; \
+	cd ..; \
+	echo "$$TERRAGRUNT_RELEASE" > .terragrunt_release_name
+
+# Terragrunt has no self-updater, so the binary goes straight into /usr/bin.
+# It completes itself (posener/complete): the bash completion file is the
+# line `terragrunt --install-autocomplete` would append to ~/.bashrc.
+override_dh_auto_install:
+	@set -e; TERRAGRUNT_RELEASE=$$(cat .terragrunt_release_name); \
+	install -D -m 755 "$$TERRAGRUNT_RELEASE/terragrunt" debian/terragrunt/usr/bin/terragrunt; \
+	install -d debian/terragrunt/usr/share/bash-completion/completions; \
+	printf '%s\n' \
+		'# bash completion for terragrunt: the binary answers completion requests itself.' \
+		'complete -C /usr/bin/terragrunt terragrunt' \
+		> debian/terragrunt/usr/share/bash-completion/completions/terragrunt
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+	@if [ -f .terragrunt_release_name ]; then \
+		TERRAGRUNT_RELEASE=$$(cat .terragrunt_release_name); \
+		rm -rf "$$TERRAGRUNT_RELEASE" .terragrunt_release_name || true; \
+	fi
+
+override_dh_strip:
+
+# Prebuilt Go release binaries: dwz cannot process them, and we do not want
+# to rewrite an upstream artifact anyway.
+override_dh_dwz:
+
+override_dh_shlibdeps:
